@@ -24,11 +24,12 @@ FileViewClass::~FileViewClass()
 {
 }
 
-FileViewClass::FileViewClass()
+FileViewClass::FileViewClass(MainWindowClass *mwc)
 {
 	QString	ft;
 	QString	shown;
 
+	this->mainWindowClass=mwc;
 	this->filesModel=new QStandardItemModel(this);
 	this->setModel(filesModel);
 	this->setViewMode(QListView::IconMode);
@@ -59,18 +60,10 @@ FileViewClass::FileViewClass()
 				}
 			else
 				{
-					QStringList			tsl;
-	QT_RunExternalProc	procs;
-procs.sync=false;
-procs.runCommandsInShell(QString("xdg-open '%1'").arg(index.data(Qt::UserRole).toString()));
-//	FileViewClass		*fc;
-//
-//	diskData data=this->diskList[dataname];
-//	tsl=QStringList()<<QString("udevil mount %1").arg(dataname);
-//
-//	if(procs.setCommands(tsl)==true)
-//		procs.runCommands();
-//				qDebug()<<"launch file"<<index.data(Qt::UserRole).toString();
+					QT_RunExternalProc	procs;
+
+					procs.sync=false;
+					procs.runCommandsInShell(QString("xdg-open '%1'").arg(index.data(Qt::UserRole).toString()));
 				}
 		});
 
@@ -157,6 +150,7 @@ void FileViewClass::populateList(void)
 
 	this->filesModel->clear();
 	this->thisDir.setPath(this->currentDirPath);
+	this->mainWindowClass->pathEdit->setText(this->currentDirPath);
 	this->thisDir.setNameFilters({"*"});
 	this->thisDir.setFilter(QDir::AllEntries|QDir::NoDotAndDotDot|QDir::CaseSensitive);
 	this->thisDir.setSorting(QDir::DirsFirst|QDir::Name);

@@ -36,6 +36,7 @@ class MainWindowClass : public QMainWindow
 
 		QTabWidget			*tabBar=NULL;
 		QButtonGroup			*rootGroup=NULL;
+		QLineEdit			*pathEdit=NULL;
 
 		void					updateDevices(void);
 		void					addTab(bool force=false);
@@ -46,7 +47,6 @@ class MainWindowClass : public QMainWindow
 		QMenuBar				*mainMenuBar=NULL;
 		QToolBar				*mainToolBar=NULL;
 		QSplitter			*splitter=NULL;
-
 //places
 		QVBoxLayout			*placesVLayout=NULL;
 		QVBoxLayout			*devicesVLayout=NULL;

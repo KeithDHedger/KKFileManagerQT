@@ -26,7 +26,7 @@
 class FileViewClass : public QListView
 {
 	public:
-		FileViewClass();
+		FileViewClass(MainWindowClass *mwc);
 		~FileViewClass();
 
 		QString	currentDirPath="/";
@@ -38,6 +38,7 @@ class FileViewClass : public QListView
 		void		populateList(void);
 
 	private:
+		MainWindowClass		*mainWindowClass=NULL;
 		QIcon				symLinkEmblem;
 		QStandardItemModel *filesModel;
 		int					maxTextWid;

@@ -43,6 +43,7 @@ MainWindowClass::MainWindowClass(QString folderpath)
 			this->doPlacesClicked(id);
 		});
 
+	this->pathEdit=new QLineEdit("",this);
 	this->buildMainGui(folderpath);
 	this->restoreGeometry(settings.value("geometry").toByteArray());
 }
@@ -298,7 +299,7 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	this->tabBar->setTabsClosable(true);
 	this->splitter=new QSplitter(Qt::Horizontal);
 
-	fc=new FileViewClass;
+	fc=new FileViewClass(this);
 	this->tabBar->addTab(fc,fc->currentDirPath);
 
 	sidevlayout->setContentsMargins(0,0,0,0);
@@ -370,9 +371,6 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	this->mainToolBar->addAction(act);
 
 	amainmenu->addSeparator();
-	//stretchwidg=new QWidget(this->mainToolBar);
-	//stretchwidg->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
-	//this->mainToolBar->addWidget(stretchwidg);
 
 	QAction *quitact=new QAction(QIcon(QIcon::fromTheme("application-exit")),"&Quit",amainmenu);
 	quitact->setData(QUITACT);
@@ -390,9 +388,12 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	amainmenu->addAction(act);
 	this->mainToolBar->addAction(act);
 
-	stretchwidg=new QWidget(this->mainToolBar);
-	stretchwidg->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
-	this->mainToolBar->addWidget(stretchwidg);
+	this->mainToolBar->addWidget(this->pathEdit);
+	this->mainToolBar->addSeparator();
+
+	////stretchwidg=new QWidget(this->mainToolBar);
+	////stretchwidg->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
+	////this->mainToolBar->addWidget(stretchwidg);
 	this->mainToolBar->addAction(quitact);
 
 	this->setCallBacks();	
@@ -463,7 +464,7 @@ void MainWindowClass::addTab(bool force)
 	if(this->tabBar->count()>0)
 		cwd=static_cast<FileViewClass*>(this->tabBar->currentWidget())->currentDirPath;
 
-	fc=new FileViewClass;
+	fc=new FileViewClass(this);
 	fc->currentDirPath=cwd;
 	cwd=QFileInfo(cwd).fileName();
 	if(cwd.isEmpty()==true)

@@ -10,6 +10,8 @@
 
 #define MAXIMAGESIZETOTHUMB 4000000
 
+class	MainWindowClass;
+
 #include "FileView.h"
 enum		{ADDTABACT=10000,CLOSEACT,UPACT,QUITACT};
 
@@ -17,7 +19,6 @@ enum		{ADDTABACT=10000,CLOSEACT,UPACT,QUITACT};
 class	DisksClass;
 
 #include "MainWindow.h"
-class	MainWindowClass;
 enum		{COMPUTER=1000,HOME,DOCUMENTS,DESKTOP,TRASH,NETWORK};
 
 extern	MainWindowClass *mainWindow;

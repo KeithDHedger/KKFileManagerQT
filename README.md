@@ -21,7 +21,7 @@ Prefs
 Breadcrumbs  
 Open with  
 Default apps  
-Path bar  
+~~Path bar~~  
 Move to trash  
 Delete  
 Drag and drop  
@@ -40,7 +40,8 @@ File/folder properties
 Rename  
 Open here ..  
 Bookmarks  
-
+CLI options  
+  \
 ...  
 
 
