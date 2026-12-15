@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Encoding=UTF-8
+Name=KKFileManagerQT
+Comment=A file manager written in QT6 wth minmal dependencies.
+Terminal=false
+Type=Application
+Categories=Utility;
+Icon=KKFileManagerQT
+Exec=kkfilemanagerqt

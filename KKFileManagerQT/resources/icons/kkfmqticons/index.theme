@@ -1,0 +1,14 @@
+[Icon Theme]
+Name=kkfmqticons
+
+Directories=base/actions,base/mimetypes
+
+[base/actions]
+Size=48
+Context=Actions
+Type=Scalable
+
+[base/mimetypes]
+Size=48
+Context=Mimetypes
+Type=Scalable
