@@ -10,6 +10,37 @@ Usual build:
 ./autogen.sh --prefix=/usr
 make
 [sudo] make install
+
 ```
 
 Just started so lots to do.  
+  \
+TODO ( in no particular order )  
+
+Prefs  
+Breadcrumbs  
+Open with  
+Default apps  
+Path bar  
+Move to trash  
+Delete  
+Drag and drop  
+Templates  
+Script extensions  
+Compress  
+Extract  
+Send to  
+Single instance  
+Open in new window  
+Network mount  
+Monitor and show externally mounted  
+Eject  
+List views  
+File/folder properties  
+Rename  
+Open here ..  
+Bookmarks  
+
+...  
+
+
