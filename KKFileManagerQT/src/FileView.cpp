@@ -22,6 +22,7 @@
 
 FileViewClass::~FileViewClass()
 {
+	delete this->history;
 }
 
 FileViewClass::FileViewClass(MainWindowClass *mwc)
@@ -30,6 +31,7 @@ FileViewClass::FileViewClass(MainWindowClass *mwc)
 	QString	shown;
 
 	this->mainWindowClass=mwc;
+	this->history=new HistoryClass;
 	this->filesModel=new QStandardItemModel(this);
 	this->setModel(filesModel);
 	this->setViewMode(QListView::IconMode);
@@ -45,13 +47,36 @@ FileViewClass::FileViewClass(MainWindowClass *mwc)
 			this->setMovement(QListView::Snap);
 		});
 
+	this->setContextMenuPolicy(Qt::CustomContextMenu);
+	QObject::connect(this,&QListView::customContextMenuRequested,[this](const QPoint &pos)
+		{
+			QModelIndex index=this->indexAt(pos);
+			if(index.isValid()==false)
+				return;
+
+			QMenu	menu(this);
+			QAction	*action;
+
+			action=menu.addAction("Open In New Tab");
+			QObject::connect(action,&QAction::triggered,[this,&index]()
+				{
+					this->mainWindowClass->openInNewTab(index.data(Qt::UserRole).toString());
+				});
+//					action=menu.addAction("Open In New Window");//TODO
+// 					QObject::connect(action,&QAction::triggered,[this,button]()
+//						{
+//							qDebug()<<"Open In New Window TODO...";
+//						});
+					menu.exec(mapToGlobal(pos));
+		});
+
 	QObject::connect(this,&QListView::doubleClicked,[this](const QModelIndex &index)
 		{
 			//qDebug()<<"double clicked"<<index.data(Qt::UserRole).toString();
 			if(QFileInfo(index.data(Qt::UserRole).toString()).isDir()==true)
 				{
 					this->currentDirPath=index.data(Qt::UserRole).toString();
-					this->populateList();
+					this->populateList(true);
 					QString str=QFileInfo(this->currentDirPath).fileName();
 					if(str=="/")//TODO//
 						mainWindow->tabBar->setTabText(mainWindow->tabBar->currentIndex(),"/");
@@ -143,7 +168,7 @@ QIcon FileViewClass::getFileIcon(QString path)
 	return(icon);
 }
 
-void FileViewClass::populateList(void)
+void FileViewClass::populateList(bool addpath)
 {
 	QString			tstr;
 	QStandardItem	*si;
@@ -164,4 +189,6 @@ void FileViewClass::populateList(void)
 			si->setData(info.filePath(),Qt::UserRole);
 			this->filesModel->appendRow(si);
 		}
+	if(addpath==true)
+		this->history->addPath(this->currentDirPath);
 }

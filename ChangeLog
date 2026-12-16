@@ -1,4 +1,7 @@
 0.1.1
+Added breadcrumbs.
+Added context menu to icon view, "Open in new tab".
+Hitting return in pathbar now goes to that folder.
 Added path bar.
 
 0.1.0

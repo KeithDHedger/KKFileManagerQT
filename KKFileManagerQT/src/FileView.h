@@ -29,13 +29,14 @@ class FileViewClass : public QListView
 		FileViewClass(MainWindowClass *mwc);
 		~FileViewClass();
 
-		QString	currentDirPath="/";
-		QDir		thisDir;
-		int		gridWid=96;
-		int		gridHite=96;
-		int		iconSize=48;
+		HistoryClass			*history=NULL;
+		QString				currentDirPath="/";
+		QDir					thisDir;
+		int					gridWid=96;
+		int					gridHite=96;
+		int					iconSize=48;
 
-		void		populateList(void);
+		void					populateList(bool addpath=false);
 
 	private:
 		MainWindowClass		*mainWindowClass=NULL;

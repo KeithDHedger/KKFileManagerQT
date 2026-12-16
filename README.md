@@ -15,10 +15,10 @@ make
 
 Just started so lots to do.  
   \
-TODO ( in no particular order )  
+TODO LIST ( in no particular order )  
 
 Prefs  
-Breadcrumbs  
+~~Breadcrumbs~~  
 Open with  
 Default apps  
 ~~Path bar~~  

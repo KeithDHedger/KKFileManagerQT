@@ -170,16 +170,7 @@ void MainWindowClass::updatePlaces(void)
 					action=menu.addAction("Open In New Tab");
 					QObject::connect(action,&QAction::triggered,[this,button]()
 						{
-							FileViewClass	*fc;
-
-							this->addTab(true);
-							fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
-							fc->currentDirPath=button->property("userData").toString();
-							if(fc->currentDirPath=="/")
-								this->tabBar->setTabText(this->tabBar->currentIndex(),"/");
-							else
-								this->tabBar->setTabText(this->tabBar->currentIndex(),QFileInfo(fc->currentDirPath).fileName());
-							fc->populateList();
+							this->openInNewTab(button->property("userData").toString());
 						});
 					action=menu.addAction("Open In New Window");
  					QObject::connect(action,&QAction::triggered,[this,button]()
@@ -253,7 +244,7 @@ void MainWindowClass::updateDevices(void)
 						{
 							this->disks->doMount(btn->property("userData").toString());
 						}
-					else if(act->text()=="Mount In New Tab")
+					else if(act->text()=="Mount In New Tab")//TODO//HHHMMMmmmmm
 						{
 							this->addTab(true);
 							this->disks->doMount(btn->property("userData").toString());
@@ -290,7 +281,7 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	QScrollArea		*scroll;
 	QMenu			*amainmenu;
 	QAction 			*act;
-	QWidget			*stretchwidg;
+	//QWidget			*stretchwidg;
 	FileViewClass	*fc;
 
 	this->setWindowTitle(folderpath);
@@ -300,7 +291,8 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	this->splitter=new QSplitter(Qt::Horizontal);
 
 	fc=new FileViewClass(this);
-	this->tabBar->addTab(fc,fc->currentDirPath);
+	//this->tabBar->addTab(fc,fc->currentDirPath);
+this->addTab(true);
 
 	sidevlayout->setContentsMargins(0,0,0,0);
 
@@ -379,11 +371,24 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	//this->mainToolBar->addAction(act);
 
 //go menu
+//up
 	amainmenu=new QMenu("&Go",this);
 	mainMenuBar->addMenu(amainmenu);
 
 	act=new QAction(QIcon(QIcon::fromTheme("go-up")),"Go &Up",amainmenu);
 	act->setData(UPACT);
+	mainActionGroup->addAction(act);
+	amainmenu->addAction(act);
+	this->mainToolBar->addAction(act);
+//back
+	act=new QAction(QIcon(QIcon::fromTheme("go-previous")),"Go &Back",amainmenu);
+	act->setData(BACKACT);
+	mainActionGroup->addAction(act);
+	amainmenu->addAction(act);
+	this->mainToolBar->addAction(act);
+//forward
+	act=new QAction(QIcon(QIcon::fromTheme("go-next")),"Go Ne&xt",amainmenu);
+	act->setData(FORWARDACT);
 	mainActionGroup->addAction(act);
 	amainmenu->addAction(act);
 	this->mainToolBar->addAction(act);
@@ -403,11 +408,27 @@ void MainWindowClass::setCallBacks(void)
 {
 
 //main
-	QObject::connect(splitter,&QSplitter::splitterMoved,[this](int pos,int index)
+	QObject::connect(this->splitter,&QSplitter::splitterMoved,[this](int pos,int index)
 		{
 			QSettings	prefs("KDHedger",PACKAGE_NAME);
 			prefs.setValue("splittersize",this->splitter->saveState());
 		});
+
+	QObject::connect(this->pathEdit,&QLineEdit::returnPressed,[this]()
+		{
+			FileViewClass	*fc;
+			QString			whereto=this->pathEdit->text();
+
+			this->addTab();
+			fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
+			fc->currentDirPath=whereto;
+			fc->populateList(true);
+			if(fc->currentDirPath=="/")
+				this->tabBar->setTabText(this->tabBar->currentIndex(),"/");
+			else
+				this->tabBar->setTabText(this->tabBar->currentIndex(),QFileInfo(fc->currentDirPath).fileName());			
+		});
+
 //tabs
 	QObject::connect(this->tabBar,&QTabWidget::tabCloseRequested,[this](int index)
 		{
@@ -422,16 +443,32 @@ void MainWindowClass::setCallBacks(void)
 		{
 			switch(action->data().toInt())
 				{
+					case FORWARDACT:
+					case BACKACT:
+						{
+							FileViewClass	*fc;
+							fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
+							if(action->data().toInt()==FORWARDACT)
+								fc->currentDirPath=fc->history->goForward();
+							else
+								fc->currentDirPath=fc->history->goBack();
+							fc->populateList(false);
+							if(fc->currentDirPath=="/")
+								this->tabBar->setTabText(this->tabBar->currentIndex(),"/");
+							else
+								this->tabBar->setTabText(this->tabBar->currentIndex(),QFileInfo(fc->currentDirPath).fileName());
+						}
+						break;
 					case UPACT:
 						{
 							FileViewClass	*fc;
 							fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
 							fc->currentDirPath=QFileInfo(fc->currentDirPath).path();
-							fc->populateList();
+							fc->populateList(true);
 							if(fc->currentDirPath=="/")
-								mainWindow->tabBar->setTabText(mainWindow->tabBar->currentIndex(),"/");
+								this->tabBar->setTabText(this->tabBar->currentIndex(),"/");
 							else
-								mainWindow->tabBar->setTabText(mainWindow->tabBar->currentIndex(),QFileInfo(fc->currentDirPath).fileName());
+								this->tabBar->setTabText(this->tabBar->currentIndex(),QFileInfo(fc->currentDirPath).fileName());
 						}
 						break;
 					case ADDTABACT:
@@ -470,6 +507,23 @@ void MainWindowClass::addTab(bool force)
 	if(cwd.isEmpty()==true)
 		cwd="/";
 	this->tabBar->addTab(fc,cwd);
-	fc->populateList();
+	fc->populateList(true);
 	this->tabBar->setCurrentIndex(this->tabBar->count()-1);
 }
+
+void MainWindowClass::openInNewTab(QString path)
+{
+	FileViewClass	*fc;
+
+	this->addTab(true);
+	fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
+	fc->currentDirPath=path;
+	if(fc->currentDirPath=="/")
+		this->tabBar->setTabText(this->tabBar->currentIndex(),"/");
+	else
+		this->tabBar->setTabText(this->tabBar->currentIndex(),QFileInfo(fc->currentDirPath).fileName());
+
+	fc->history->clear();
+	fc->populateList(true);
+}
+

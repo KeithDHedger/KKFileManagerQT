@@ -40,6 +40,7 @@ class MainWindowClass : public QMainWindow
 
 		void					updateDevices(void);
 		void					addTab(bool force=false);
+		void					openInNewTab(QString path);
 
 	private:
 		DisksClass			*disks=NULL;
