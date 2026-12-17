@@ -42,6 +42,7 @@ class MainWindowClass : public QMainWindow
 		void					addTab(bool force=false);
 		void					openInNewTab(QString path);
 
+		QAction				*hiddenAct=NULL;
 	private:
 		DisksClass			*disks=NULL;
 		QActionGroup 		*mainActionGroup=NULL;

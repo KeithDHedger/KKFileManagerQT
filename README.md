@@ -40,9 +40,10 @@ File/folder properties
 Rename  
 Open here ..  
 Bookmarks  
-Set various buttons and menu items sensitivity  
+Set various buttons and menu items sensitivity - partial  
 Set context menu item names ( eg mount/unmount )  
 CLI options  
+~~Show hidden~~    
   \
 ...  
 

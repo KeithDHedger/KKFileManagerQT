@@ -1,4 +1,6 @@
 0.1.1
+Added show hidden to icon view and view menu.
+Tabs now draggable.
 Monitor external mount/unmount.
 Show sshfs mounts.
 Show usb mounts.

@@ -35,6 +35,7 @@ MainWindowClass::MainWindowClass(QString folderpath)
 	this->disks=new DisksClass;
 
 	this->mainActionGroup=new QActionGroup(this);
+	this->mainActionGroup->setExclusive(false);
 
 	this->rootGroup=new QButtonGroup(this);
 	this->rootGroup->setExclusive(true);
@@ -295,6 +296,7 @@ void MainWindowClass::buildMainGui(QString folderpath)
 
 	this->tabBar=new QTabWidget(this);
 	this->tabBar->setTabsClosable(true);
+	this->tabBar->setMovable(true);
 	this->splitter=new QSplitter(Qt::Horizontal);
 
 	fc=new FileViewClass(this);
@@ -375,7 +377,26 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	quitact->setData(QUITACT);
 	mainActionGroup->addAction(quitact);
 	amainmenu->addAction(quitact);
-	//this->mainToolBar->addAction(act);
+
+//edit menu
+	amainmenu=new QMenu("&Edit",this);
+	mainMenuBar->addMenu(amainmenu);
+
+	act=new QAction(QIcon(QIcon::fromTheme("preferences-desktop-theme")),"&Preferences",amainmenu);
+	act->setData(PREFSACT);
+	mainActionGroup->addAction(act);
+	amainmenu->addAction(act);
+	this->mainToolBar->addAction(act);
+
+//view menu
+	amainmenu=new QMenu("&View",this);
+	mainMenuBar->addMenu(amainmenu);
+	hiddenAct=new QAction("&Show Hidden",amainmenu);
+	hiddenAct->setCheckable(true);
+	hiddenAct->setChecked(false);
+	hiddenAct->setData(HIDDENACT);
+	mainActionGroup->addAction(hiddenAct);
+	amainmenu->addAction(hiddenAct);
 
 //go menu
 //up
@@ -446,12 +467,31 @@ void MainWindowClass::setCallBacks(void)
 			this->tabBar->removeTab(index);
 			delete fc;
 		});
+	QObject::connect(this->tabBar,&QTabWidget::currentChanged,[this](int index)
+		{
+			FileViewClass	*fc;
+			fc=static_cast<FileViewClass*>(this->tabBar->widget(index));
+			this->hiddenAct->setChecked(fc->showHidden);
+		});
 
 //actions
 	QObject::connect(this->mainActionGroup,&QActionGroup::triggered,[this](QAction *action)
 		{
 			switch(action->data().toInt())
 				{
+					case HIDDENACT:
+						{
+							FileViewClass	*fc;
+							fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
+							if(fc==NULL)
+								break;
+							fc->showHidden=!fc->showHidden;
+							fc->populateList();
+							this->hiddenAct->setChecked(fc->showHidden);
+						}
+						break;
+					case PREFSACT:
+						break;
 					case FORWARDACT:
 					case BACKACT:
 						{
@@ -518,6 +558,14 @@ void MainWindowClass::addTab(bool force)
 	this->tabBar->addTab(fc,cwd);
 	fc->populateList(true);
 	this->tabBar->setCurrentIndex(this->tabBar->count()-1);
+
+//	qDebug()<<fc->viewport();
+//	QWidget *vp=fc->viewport();
+//	vp->setContextMenuPolicy(Qt::CustomContextMenu);
+//	QObject::connect(fc,&QListView::customContextMenuRequested,[this](const QPoint &pos)
+//		{
+//			qDebug()<<"vp";
+//		});
 }
 
 void MainWindowClass::openInNewTab(QString path)

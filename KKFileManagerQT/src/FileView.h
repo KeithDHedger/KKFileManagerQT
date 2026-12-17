@@ -32,6 +32,7 @@ class FileViewClass : public QListView
 		HistoryClass			*history=NULL;
 		QString				currentDirPath="/";
 		QDir					thisDir;
+		bool					showHidden=false;
 		int					gridWid=96;
 		int					gridHite=96;
 		int					iconSize=48;

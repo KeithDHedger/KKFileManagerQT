@@ -50,12 +50,16 @@ FileViewClass::FileViewClass(MainWindowClass *mwc)
 	this->setContextMenuPolicy(Qt::CustomContextMenu);
 	QObject::connect(this,&QListView::customContextMenuRequested,[this](const QPoint &pos)
 		{
-			QModelIndex index=this->indexAt(pos);
-			if(index.isValid()==false)
-				return;
+			QModelIndex	index=this->indexAt(pos);
+			QMenu		menu(this);
+			QAction		*action;
 
-			QMenu	menu(this);
-			QAction	*action;
+			if(index.isValid()==false)
+				{
+					menu.addAction(this->mainWindowClass->hiddenAct);
+					menu.exec(mapToGlobal(pos));
+					return;
+				}
 
 			action=menu.addAction("Open In New Tab");
 			QObject::connect(action,&QAction::triggered,[this,&index]()
@@ -67,7 +71,7 @@ FileViewClass::FileViewClass(MainWindowClass *mwc)
 //						{
 //							qDebug()<<"Open In New Window TODO...";
 //						});
-					menu.exec(mapToGlobal(pos));
+			menu.exec(mapToGlobal(pos));
 		});
 
 	QObject::connect(this,&QListView::doubleClicked,[this](const QModelIndex &index)
@@ -172,12 +176,16 @@ void FileViewClass::populateList(bool addpath)
 {
 	QString			tstr;
 	QStandardItem	*si;
+	QDir::Filters	filts;
 
 	this->filesModel->clear();
 	this->thisDir.setPath(this->currentDirPath);
 	this->mainWindowClass->pathEdit->setText(this->currentDirPath);
 	this->thisDir.setNameFilters({"*"});
-	this->thisDir.setFilter(QDir::AllEntries|QDir::NoDotAndDotDot|QDir::CaseSensitive);
+	filts=QDir::AllEntries|QDir::NoDotAndDotDot|QDir::CaseSensitive|QDir::System;
+	if(this->showHidden==true)
+		filts|=QDir::Hidden;
+	this->thisDir.setFilter(filts);
 	this->thisDir.setSorting(QDir::DirsFirst|QDir::Name);
 	QFileInfoList files=this->thisDir.entryInfoList(QStringList()<<"*");
 	for(const QFileInfo &info:files)

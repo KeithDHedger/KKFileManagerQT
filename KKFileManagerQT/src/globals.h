@@ -18,7 +18,7 @@ class	MainWindowClass;
 class	HistoryClass;
 
 #include "FileView.h"
-enum		{ADDTABACT=10000,CLOSEACT,UPACT,BACKACT,FORWARDACT,QUITACT};
+enum		{ADDTABACT=10000,CLOSEACT,UPACT,BACKACT,FORWARDACT,PREFSACT,HIDDENACT,QUITACT};
 
 #include "Disks.h"
 class	DisksClass;
