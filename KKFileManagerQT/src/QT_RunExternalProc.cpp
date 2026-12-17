@@ -1,6 +1,6 @@
 /*
  *
- * ©K. D. Hedger. Mon 14 Dec 20:35:37 GMT 2026 keithdhedger@gmail.com
+ * ©K. D. Hedger. Thu 17 Dec 15:07:39 GMT 2026 keithdhedger@gmail.com
 
  * This file (QT_RunExternalProc.cpp) is part of KKFileManagerQT.
 
@@ -23,10 +23,28 @@
 
 QT_RunExternalProc::~QT_RunExternalProc()
 {
+	for (QProcess *process : this->procs)
+		{
+ 		   if(!process)
+       		 continue;
+
+			if(process->state()!=QProcess::NotRunning)
+				{
+					process->terminate();
+					if(!process->waitForFinished(3000))
+						{
+							process->kill();
+							process->waitForFinished();
+						}
+				}
+			delete process;
+		}
 }
 
 QT_RunExternalProc::QT_RunExternalProc()
 {
+	this->procs.clear();
+	this->commandArgs.clear();
 }
 
 void QT_RunExternalProc::setStdErrFileOption(stdErrOption what,QString path,QIODeviceBase::OpenModeFlag opt)
@@ -72,6 +90,30 @@ QString QT_RunExternalProc::runCommandsInShell(QString commands)
 				}
 		}
 	return(retstr);
+}
+
+void QT_RunExternalProc::runAsync(QString command,QStringList args)
+{
+	int	last;
+
+	this->procs.push_back(new QProcess);
+	last=this->procs.count()-1;
+	
+	QObject::connect(this->procs.at(last),&QProcess::readyReadStandardOutput,[this,last]
+		{
+			const QByteArray bytes=this->procs.at(last)->readAllStandardOutput();
+			if(this->callbacks.count()>0)
+				this->triggerCallbacks(QString::fromUtf8(bytes));
+		});
+
+//	QObject::connect(this->procs.at(last),&QProcess::readyReadStandardError,[this,last]
+//		{
+//			const QByteArray bytes=this->procs.at(last)->readAllStandardError();
+//				if(this->callbacks.count()>0)
+//					this->triggerCallbacks(QString::fromUtf8(bytes));
+//		});
+
+	this->procs.at(last)->start(command,args);
 }
 
 QString QT_RunExternalProc::runCommands(void)

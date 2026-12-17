@@ -22,8 +22,8 @@ Prefs
 Open with  
 Default apps  
 ~~Path bar~~  
+Copy, Move, Delete etc  
 Move to trash  
-Delete  
 Drag and drop  
 Templates  
 Script extensions  
@@ -33,13 +33,15 @@ Send to
 Single instance  
 Open in new window  
 Network mount  
-Monitor and show externally mounted  
+~~Monitor and show externally mounted~~ - no smb shares yet  
 Eject  
 List views  
 File/folder properties  
 Rename  
 Open here ..  
 Bookmarks  
+Set various buttons and menu items sensitivity  
+Set context menu item names ( eg mount/unmount )  
 CLI options  
   \
 ...  

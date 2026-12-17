@@ -1,4 +1,8 @@
 0.1.1
+Monitor external mount/unmount.
+Show sshfs mounts.
+Show usb mounts.
+Added open/mount in new tab.
 Added breadcrumbs.
 Added context menu to icon view, "Open in new tab".
 Hitting return in pathbar now goes to that folder.

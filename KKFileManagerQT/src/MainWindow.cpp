@@ -199,7 +199,9 @@ void MainWindowClass::updateDevices(void)
 	int			buttonid=COMPUTER+1000;
 
 	this->clearLayout(this->devicesVLayout);
+	this->disks->diskList.clear();
 	this->disks->getDisks();
+	this->disks->getNFSMounts();
 
 	for(diskData &data : this->disks->diskList)
 		{
@@ -219,6 +221,11 @@ void MainWindowClass::updateDevices(void)
 					else
 						iconname="drive-harddisk-usb";
 				}
+			if(data.fsType=="NFS")
+				iconname="network";
+			if(data.fsType=="SSHFS")
+				iconname="drive-removable-media";
+		
 			//qDebug()<<data.devName<<data.label<<data.isInternal<<data.isOptical;
 			btn=new QPushButton(QIcon::fromTheme(iconname),text);
 			btn->setIconSize(QSize(32,32));
@@ -292,7 +299,7 @@ void MainWindowClass::buildMainGui(QString folderpath)
 
 	fc=new FileViewClass(this);
 	//this->tabBar->addTab(fc,fc->currentDirPath);
-this->addTab(true);
+	this->addTab(true);
 
 	sidevlayout->setContentsMargins(0,0,0,0);
 
@@ -402,6 +409,8 @@ this->addTab(true);
 	this->mainToolBar->addAction(quitact);
 
 	this->setCallBacks();	
+	this->disks->monitorMounts();
+	delete fc;
 }
 
 void MainWindowClass::setCallBacks(void)

@@ -22,10 +22,23 @@
 
 DisksClass::~DisksClass()
 {
+	delete this->extProc;
 }
 
 DisksClass::DisksClass()
 {
+	this->extProc=new QT_RunExternalProc;
+}
+
+void DisksClass::monitorMounts(void)
+{
+	//qDebug()<<"Running async monitor...";
+	extProc->connectCB([this](QString msg)
+		{
+			mainWindow->updateDevices();
+			//qDebug().noquote()<<msg;
+		});
+	extProc->runAsync("findmnt",{"--poll"});
 }
 
 void DisksClass::doMount(QString dataname)
@@ -59,8 +72,8 @@ void DisksClass::doUnMount(QString dataname)
 	QT_RunExternalProc	procs;
 
 	diskData data=this->diskList[dataname];
-	tsl=QStringList()<<QString("udevil umount %1").arg(dataname);
-
+	tsl=QStringList()<<QString("udevil umount '%1'").arg(data.mountPoint);
+//qDebug().noquote()<<tsl;
 	if(procs.setCommands(tsl)==true)
 		procs.runCommands();
 
@@ -168,5 +181,46 @@ void DisksClass::getDisks(void)
 //					qDebug().noquote()<<">>>"<<data.btn<<"<<<";
 //					qDebug().noquote()<<">>>"<<data.isValid<<"<<<";
 			this->diskList[data.devName]=data;
+		}
+}
+
+void DisksClass::getNFSMounts(void)
+{
+	QFile	inputFile("/etc/mtab");
+
+	if(inputFile.open(QIODevice::ReadOnly|QIODevice::Text))
+		{
+			QTextStream in(&inputFile);
+			while(true)
+				{
+					QString line=in.readLine();
+
+					if(line.isNull())
+						break;
+					if(line.contains("nfs4") || (line.contains("fuse.sshfs")))
+						{
+							QRegularExpression		re;
+							QRegularExpressionMatch	match;
+							re.setPattern(R"RX(([[:digit:]\.]*:[^ ]*).([^ ]*).*)RX");
+							match=re.match(line);
+								if(match.hasMatch())
+									{	diskData		data;
+										data.devName=match.captured(1).trimmed();
+										data.mountPoint=match.captured(2).trimmed();
+										data.label=QFileInfo(data.mountPoint).fileName();
+										if(line.contains("nfs4"))
+											data.fsType="NFS";
+										if(line.contains("fuse.sshfs"))
+											data.fsType="SSHFS";
+										data.mounted=true;
+										data.isValid=true;
+										data.btn=NULL;
+										this->diskList[data.devName]=data;
+										//qDebug()<<match.captured(1).trimmed();
+										//qDebug()<<match.captured(2).trimmed();
+									}
+	        				}
+				}
+			inputFile.close();
 		}
 }

@@ -45,10 +45,12 @@ class DisksClass : public QObject
 
 		diskData					getDiskInfo(QString diskdev);
 		void						getDisks(void);
+		void						getNFSMounts(void);
 		void						doMount(QString dataname);
 		void						doUnMount(QString dataname);
-
+		void						monitorMounts(void);
 	private:
+		QT_RunExternalProc		*extProc=NULL;
 };
 
 #endif

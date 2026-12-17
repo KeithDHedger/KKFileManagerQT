@@ -3,10 +3,12 @@
 #define _GLOBALS_
 
 #include <QtWidgets>
+#include <unistd.h>
 
 #include "config.h"
 
 #include "QT_RunExternalProc.h"
+class	QT_RunExternalProc;
 
 #define MAXIMAGESIZETOTHUMB 4000000
 

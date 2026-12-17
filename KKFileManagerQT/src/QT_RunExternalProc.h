@@ -1,6 +1,6 @@
 /*
  *
- * ©K. D. Hedger. Mon 14 Dec 20:35:45 GMT 2026 keithdhedger@gmail.com
+ * ©K. D. Hedger. Thu 17 Dec 15:07:25 GMT 2026 keithdhedger@gmail.com
 
  * This file (QT_RunExternalProc.h) is part of KKFileManagerQT.
 
@@ -31,6 +31,7 @@ class QT_RunExternalProc
 
 	public:
 		QT_RunExternalProc();
+		//QT_RunExternalProc(QObject *parent=nullptr);
 		~QT_RunExternalProc();
 
 		bool							readByLine=false;
@@ -44,6 +45,8 @@ class QT_RunExternalProc
 		void							setStdOutFileOption(QString path,QIODeviceBase::OpenModeFlag opt=QIODeviceBase::Truncate);
 		void							connectCB(QT_REP_Callback cb);
 		void							clearCallbacks(void);
+		void							runAsync(QString command,QStringList args);
+
 
 	private:
 		QVector<QStringList>			commandArgs;
