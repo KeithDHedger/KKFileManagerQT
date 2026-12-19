@@ -1,4 +1,6 @@
 0.1.1
+Done simple copy/paste, no error/ovewrite checking yet.
+Force  -std=gnu++20.
 Added show hidden to icon view and view menu.
 Tabs now draggable.
 Monitor external mount/unmount.

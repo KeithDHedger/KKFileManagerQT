@@ -41,6 +41,7 @@ FileViewClass::FileViewClass(MainWindowClass *mwc)
 	this->setWordWrap(true);
 	this->setGridSize(QSize(this->gridWid,this->gridHite));
 	this->setEditTriggers(QAbstractItemView::SelectedClicked);
+	this->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	QObject::connect(this,&QListView::indexesMoved,[this](const QModelIndexList &indexes)
 		{
 			qDebug()<<"indexesMoved";
@@ -56,7 +57,9 @@ FileViewClass::FileViewClass(MainWindowClass *mwc)
 
 			if(index.isValid()==false)
 				{
+					this->clearSelection();
 					menu.addAction(this->mainWindowClass->hiddenAct);
+					menu.addAction(this->mainWindowClass->pasteAct);
 					menu.exec(mapToGlobal(pos));
 					return;
 				}
@@ -66,6 +69,15 @@ FileViewClass::FileViewClass(MainWindowClass *mwc)
 				{
 					this->mainWindowClass->openInNewTab(index.data(Qt::UserRole).toString());
 				});
+
+			//action=menu.addAction("Open In New Tab");
+			menu.addAction(this->mainWindowClass->copyAct);
+			menu.addAction(this->mainWindowClass->pasteAct);
+			//QObject::connect(action,&QAction::triggered,[this,&index]()
+			//	{
+			//		this->mainWindowClass->openInNewTab(index.data(Qt::UserRole).toString());
+			//	});
+
 //					action=menu.addAction("Open In New Window");//TODO
 // 					QObject::connect(action,&QAction::triggered,[this,button]()
 //						{

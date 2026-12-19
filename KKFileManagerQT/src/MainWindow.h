@@ -43,12 +43,16 @@ class MainWindowClass : public QMainWindow
 		void					openInNewTab(QString path);
 
 		QAction				*hiddenAct=NULL;
+		QAction				*copyAct=NULL;
+		QAction				*pasteAct=NULL;
 	private:
 		DisksClass			*disks=NULL;
 		QActionGroup 		*mainActionGroup=NULL;
 		QMenuBar				*mainMenuBar=NULL;
 		QToolBar				*mainToolBar=NULL;
 		QSplitter			*splitter=NULL;
+		QStringList			pathsToBeCopied;
+
 //places
 		QVBoxLayout			*placesVLayout=NULL;
 		QVBoxLayout			*devicesVLayout=NULL;

@@ -7,6 +7,9 @@
 
 #include "config.h"
 
+#include "Utility.h"
+class	UtilityClass;
+
 #include "QT_RunExternalProc.h"
 class	QT_RunExternalProc;
 
@@ -18,7 +21,7 @@ class	MainWindowClass;
 class	HistoryClass;
 
 #include "FileView.h"
-enum		{ADDTABACT=10000,CLOSEACT,UPACT,BACKACT,FORWARDACT,PREFSACT,HIDDENACT,QUITACT};
+enum		{ADDTABACT=10000,CLOSEACT,UPACT,BACKACT,FORWARDACT,COPYACT,PASTEACT,CUTACT,PREFSACT,HIDDENACT,QUITACT};
 
 #include "Disks.h"
 class	DisksClass;

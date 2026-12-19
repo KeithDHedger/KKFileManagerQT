@@ -359,21 +359,20 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	amainmenu=new QMenu("&File",this);
 	mainMenuBar->addMenu(amainmenu);
 
-	act=new QAction(QIcon(QIcon::fromTheme("tab-new")),"&New Tab",amainmenu);
+	act=new QAction(QIcon(QIcon::fromTheme("tab-new")),"New Tab",amainmenu);
 	act->setData(ADDTABACT);
 	mainActionGroup->addAction(act);
 	amainmenu->addAction(act);
 	this->mainToolBar->addAction(act);
 
-	act=new QAction(QIcon(QIcon::fromTheme("window-close")),"&Close Tab",amainmenu);
+	act=new QAction(QIcon(QIcon::fromTheme("window-close")),"Close Tab",amainmenu);
 	act->setData(CLOSEACT);
 	mainActionGroup->addAction(act);
 	amainmenu->addAction(act);
-	this->mainToolBar->addAction(act);
 
 	amainmenu->addSeparator();
 
-	QAction *quitact=new QAction(QIcon(QIcon::fromTheme("application-exit")),"&Quit",amainmenu);
+	QAction *quitact=new QAction(QIcon(QIcon::fromTheme("application-exit")),"Quit",amainmenu);
 	quitact->setData(QUITACT);
 	mainActionGroup->addAction(quitact);
 	amainmenu->addAction(quitact);
@@ -382,16 +381,37 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	amainmenu=new QMenu("&Edit",this);
 	mainMenuBar->addMenu(amainmenu);
 
-	act=new QAction(QIcon(QIcon::fromTheme("preferences-desktop-theme")),"&Preferences",amainmenu);
+	act=new QAction(QIcon(QIcon::fromTheme("edit-cut")),"Cut",amainmenu);
+	act->setData(CUTACT);
+	mainActionGroup->addAction(act);
+	amainmenu->addAction(act);
+
+	copyAct=new QAction(QIcon(QIcon::fromTheme("edit-copy")),"Copy",amainmenu);
+	copyAct->setData(COPYACT);
+	mainActionGroup->addAction(copyAct);
+	amainmenu->addAction(copyAct);
+
+	pasteAct=new QAction(QIcon(QIcon::fromTheme("edit-paste")),"Paste",amainmenu);
+	pasteAct->setData(PASTEACT);
+	mainActionGroup->addAction(pasteAct);
+	amainmenu->addAction(pasteAct);
+
+	act=new QAction(QIcon(QIcon::fromTheme("edit-paste")),"Paste",amainmenu);
+	act->setData(PASTEACT);
+	mainActionGroup->addAction(act);
+	amainmenu->addAction(act);
+
+	amainmenu->addSeparator();
+
+	act=new QAction(QIcon(QIcon::fromTheme("preferences-desktop-theme")),"Preferences",amainmenu);
 	act->setData(PREFSACT);
 	mainActionGroup->addAction(act);
 	amainmenu->addAction(act);
-	this->mainToolBar->addAction(act);
 
 //view menu
 	amainmenu=new QMenu("&View",this);
 	mainMenuBar->addMenu(amainmenu);
-	hiddenAct=new QAction("&Show Hidden",amainmenu);
+	hiddenAct=new QAction("Show Hidden",amainmenu);
 	hiddenAct->setCheckable(true);
 	hiddenAct->setChecked(false);
 	hiddenAct->setData(HIDDENACT);
@@ -403,19 +423,19 @@ void MainWindowClass::buildMainGui(QString folderpath)
 	amainmenu=new QMenu("&Go",this);
 	mainMenuBar->addMenu(amainmenu);
 
-	act=new QAction(QIcon(QIcon::fromTheme("go-up")),"Go &Up",amainmenu);
+	act=new QAction(QIcon(QIcon::fromTheme("go-up")),"Go Up",amainmenu);
 	act->setData(UPACT);
 	mainActionGroup->addAction(act);
 	amainmenu->addAction(act);
 	this->mainToolBar->addAction(act);
 //back
-	act=new QAction(QIcon(QIcon::fromTheme("go-previous")),"Go &Back",amainmenu);
+	act=new QAction(QIcon(QIcon::fromTheme("go-previous")),"Go Back",amainmenu);
 	act->setData(BACKACT);
 	mainActionGroup->addAction(act);
 	amainmenu->addAction(act);
 	this->mainToolBar->addAction(act);
 //forward
-	act=new QAction(QIcon(QIcon::fromTheme("go-next")),"Go Ne&xt",amainmenu);
+	act=new QAction(QIcon(QIcon::fromTheme("go-next")),"Go Next",amainmenu);
 	act->setData(FORWARDACT);
 	mainActionGroup->addAction(act);
 	amainmenu->addAction(act);
@@ -479,6 +499,49 @@ void MainWindowClass::setCallBacks(void)
 		{
 			switch(action->data().toInt())
 				{
+					case COPYACT:
+						{
+							FileViewClass	*fc;
+							fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
+							if(fc==NULL)
+								break;
+							const QModelIndexList indexes=fc->selectionModel()->selectedIndexes();
+							this->pathsToBeCopied.clear();
+							for(const QModelIndex &index : indexes)
+								{
+									const QString text=index.data(Qt::UserRole).toString();
+									this->pathsToBeCopied<<text;
+								}
+						}
+						break;
+					case PASTEACT:
+						{
+							UtilityClass 	uc;
+							FileViewClass	*fc;
+							QString			dest;
+							fc=static_cast<FileViewClass*>(this->tabBar->currentWidget());
+							if(fc==NULL)
+								break;
+
+							if(fc->selectionModel()->selectedIndexes().isEmpty()==true)
+								dest=fc->currentDirPath;
+							else
+								{
+									const QModelIndex index=fc->selectionModel()->currentIndex();
+									dest=index.data(Qt::UserRole).toString();
+								}
+							
+							for(const QString &path : this->pathsToBeCopied)
+								{
+									QPair[fileCount,folderCount]=uc.countEntries(path);
+									
+									qDebug()<<path<<fileCount<<folderCount<<dest;
+
+								}
+							uc.copyFileDialog(this->pathsToBeCopied,dest);
+							fc->populateList();
+						}
+						break;
 					case HIDDENACT:
 						{
 							FileViewClass	*fc;
